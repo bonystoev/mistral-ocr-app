@@ -18,7 +18,7 @@ enum PDFAEnhancer {
         guard let sxRange = s.range(of: "startxref", options: .backwards) else {
             throw AppError.pdfCreationFailed("startxref nicht gefunden.")
         }
-        let afterSX = s[s.index(sxRange.upperBound)...].trimmingCharacters(in: .whitespacesAndNewlines)
+        let afterSX = s[sxRange.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
         guard let oldXref = Int(afterSX.components(separatedBy: .whitespaces).first ?? "") else {
             throw AppError.pdfCreationFailed("startxref-Wert nicht lesbar.")
         }
