@@ -79,27 +79,36 @@ final class BatchProcessor: ObservableObject {
     private func run() async {
         cancelRequested = false
         let queue = items.filter { $0.status == .queued }
-        var iterator = queue.makeIterator()
-        var active = 0
         let limit = max(1, options.maxConcurrent)
         let opts = options
+        var nextIndex = 0
+        var active = 0
 
         await withTaskGroup(of: BatchResult?.self) { group in
-            func fill() {
-                while active < limit, !cancelRequested, let item = iterator.next() {
-                    active += 1
-                    item.status = .running
-                    let id = item.id
-                    let url = item.url
-                    group.addTask { await Self.processOne(id: id, url: url, options: opts) }
-                }
+            // Jobs auffüllen, bis das Parallelitätslimit erreicht ist
+            while nextIndex < queue.count, active < limit, !cancelRequested {
+                let item = queue[nextIndex]
+                nextIndex += 1
+                active += 1
+                item.status = .running
+                let id = item.id
+                let url = item.url
+                group.addTask { await Self.processOne(id: id, url: url, options: opts) }
             }
-            fill()
+            // Ergebnisse einsammeln und nachschieben
             while active > 0 {
                 if let result = await group.next() {
                     active -= 1
                     if let result { apply(result) }
-                    fill()
+                    while nextIndex < queue.count, active < limit, !cancelRequested {
+                        let item = queue[nextIndex]
+                        nextIndex += 1
+                        active += 1
+                        item.status = .running
+                        let id = item.id
+                        let url = item.url
+                        group.addTask { await Self.processOne(id: id, url: url, options: opts) }
+                    }
                 }
             }
         }
