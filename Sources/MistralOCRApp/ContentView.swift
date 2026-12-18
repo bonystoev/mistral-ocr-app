@@ -92,6 +92,12 @@ struct ContentView: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: 8) {
+            Picker("OCR-Engine", selection: $processor.options.engine) {
+                ForEach(EngineKind.allCases) { kind in
+                    Text(kind.rawValue).tag(kind)
+                }
+            }
+            .help("Mistral API = online (API-Key nötig, kostenpflichtig) · PaddleOCR = lokal & kostenlos (Apache 2.0)")
             Toggle("Markdown speichern (.md)", isOn: $processor.options.saveMarkdown)
             Toggle("Durchsuchbares PDF speichern (.ocr.pdf)", isOn: $processor.options.saveSearchablePDF)
             Toggle("Als PDF/A-2b exportieren", isOn: $processor.options.pdfa)

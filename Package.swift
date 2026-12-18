@@ -8,7 +8,8 @@ let package = Package(
         .executableTarget(
             name: "MistralOCRApp",
             resources: [
-                .copy("Resources/sRGB.icc")
+                .copy("Resources/sRGB.icc"),
+                .copy("Resources/paddle_bridge.py")
             ]
         )
     ]

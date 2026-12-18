@@ -1,6 +1,7 @@
 import Foundation
 
 struct ProcessOptions: Sendable {
+    var engine: EngineKind = .mistral
     var saveMarkdown = true
     var saveSearchablePDF = true
     var pdfa = true
@@ -122,8 +123,14 @@ final class BatchProcessor: ObservableObject {
     nonisolated static func processOne(id: UUID, url: URL, options: ProcessOptions) async -> BatchResult {
         let name = url.deletingPathExtension().lastPathComponent
         do {
-            guard let apiKey = KeychainStore.resolveAPIKey() else { throw AppError.missingAPIKey }
-            let response = try await OCRClient.shared.process(file: url, apiKey: apiKey)
+            let response: OCRResponse
+            switch options.engine {
+            case .mistral:
+                guard let apiKey = KeychainStore.resolveAPIKey() else { throw AppError.missingAPIKey }
+                response = try await MistralOCREngine(apiKey: apiKey).process(file: url)
+            case .paddle:
+                response = try await PaddleOCREngine.shared.process(file: url)
+            }
             let markdown = response.pages
                 .sorted { $0.index < $1.index }
                 .map { $0.text }

@@ -53,6 +53,14 @@ struct SettingsView: View {
             Text("Key erstellen: https://console.mistral.ai → API Keys. Dokumente werden zur Verarbeitung an die Mistral-API übertragen (auf Org-Ebene ist Zero Data Retention verfügbar).")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+
+            Divider()
+
+            Text("Offline-Modus: PaddleOCR (lokal, Open Source, Apache 2.0)").font(.headline)
+            Text("Voraussetzung einmalig im Terminal:  python3 -m pip install --user paddleocr pypdfium2 paddlepaddle\n"
+                 + "Beim ersten Lauf werden die Modelle (~100 MB) automatisch geladen. Engine oben auf „PaddleOCR (lokal)“ stellen — es wird kein API-Key benötigt. Große PDFs laufen auf der CPU und dauern entsprechend länger.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .padding()
         .frame(width: 520)

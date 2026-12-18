@@ -8,6 +8,7 @@ enum AppError: LocalizedError {
     case noPages
     case pdfCreationFailed(String)
     case keychainError(OSStatus)
+    case engineError(String)
 
     var errorDescription: String? {
         switch self {
@@ -25,6 +26,8 @@ enum AppError: LocalizedError {
             return "PDF konnte nicht erstellt werden: \(message)"
         case .keychainError(let status):
             return "Schlüsselbund-Fehler (OSStatus \(status))."
+        case .engineError(let message):
+            return "OCR-Engine-Fehler: \(message)"
         }
     }
 }
